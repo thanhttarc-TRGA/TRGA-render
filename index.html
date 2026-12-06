@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TRGA Render Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#080808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TRGA Render">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* TRGA Render Studio — app render kiến trúc chạy bằng Gemini API (Nano Banana) với key riêng của anh.
+   Mở file này bằng Chrome trên máy tính. Key chỉ lưu trong trình duyệt của anh. */
+:root{--bg:#080808;--panel:#121212;--panel2:#1a1a1a;--line:#2a2a2a;--ink:#ece8e1;--mute:#8d877d;--acc:#c9a46a;--acc2:#e7c88f;--bad:#e0604f;--ok:#6fbf8a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:.5px;font-size:17px}.logo b{color:var(--acc)}
+header .sp{flex:1}
+.key{display:flex;gap:6px;align-items:center}
+.key input{width:230px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.pill.ok{color:var(--ok);border-color:#2f5a3d}
+.wrap{display:grid;grid-template-columns:230px 400px minmax(0,1fr);height:calc(100vh - 58px)}
+nav{border-right:1px solid var(--line);overflow:auto;padding:10px}
+nav h4{margin:14px 8px 6px;font-size:11px;color:var(--mute);font-weight:500}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+nav button:hover{background:var(--panel2)}
+nav button.on{background:var(--acc);color:#111;font-weight:600}
+.ctl{border-right:1px solid var(--line);overflow:auto;padding:14px 16px 24px}
+.ctl h2{margin:0 0 2px;font-size:18px}.hint{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+label.l{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
+.drop{border:1px dashed #3a3a3a;border-radius:10px;padding:10px;text-align:center;cursor:pointer;background:var(--panel);min-height:92px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.drop:hover{border-color:var(--acc)}
+.drop img{height:78px;border-radius:6px;object-fit:cover}
+.drop small{color:var(--mute)}
+.th{position:relative}.th button{position:absolute;top:2px;right:2px;background:#000a;border:0;border-radius:4px;cursor:pointer;padding:0 5px}
+select,input[type=text],textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:70px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;gap:4px}.seg button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 0;cursor:pointer}
+.seg button.on{border-color:var(--acc);color:var(--acc2)}
+.cost{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.cost b{color:var(--acc2)}
+.go{margin-top:10px;width:100%;background:var(--acc);color:#111;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;font-size:15px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.sec{width:100%;margin-top:6px;background:none;border:1px solid var(--line);border-radius:10px;padding:9px;cursor:pointer;color:var(--mute)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mute);font-size:12.5px}
+#promptBox{min-height:180px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+main{overflow:auto;padding:16px 18px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.top h3{margin:0;font-size:14px;color:var(--mute);font-weight:500;flex:1}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:420px;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none}
+.stage .empty{color:var(--mute);text-align:center;padding:30px}
+.ba{position:relative;max-width:100%;max-height:72vh}
+.ba img{display:block;max-width:100%;max-height:72vh}
+.ba .after{position:absolute;inset:0;overflow:hidden}
+.ba .after img{width:100%;height:100%;object-fit:contain}
+.ba .bar{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);cursor:ew-resize}
+.ba .bar:after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--acc);color:#111;border-radius:99px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tag{position:absolute;top:10px;font-size:11px;padding:3px 8px;border-radius:6px;background:#000b}
+.spin{width:38px;height:38px;border:3px solid #333;border-top-color:var(--acc);border-radius:50%;animation:r 1s linear infinite;margin:0 auto 10px}
+@keyframes r{to{transform:rotate(360deg)}}
+.err{color:var(--bad);white-space:pre-wrap;font-size:13px;padding:20px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.acts button:hover{border-color:var(--acc)}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:14px}
+.hist div{position:relative;cursor:pointer;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.hist img{width:100%;height:90px;object-fit:cover;display:block}
+.hist span{position:absolute;left:4px;bottom:4px;font-size:10px;background:#000b;padding:1px 5px;border-radius:4px}
+.log{margin-top:14px;font-size:12px;color:var(--mute)}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr;height:auto}nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--bg)}nav h4{display:none}nav button{width:auto;flex:none;white-space:nowrap;border:1px solid var(--line)}.ctl{border-right:0}main{border-top:1px solid var(--line)}.stage{min-height:260px}}
+@media(max-width:640px){header{flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}header .sp,#modelPill{display:none}.key{width:100%}.key input{flex:1;width:auto}select,input[type=text],textarea,.key input{font-size:16px}.ctl,main{padding:12px}.go{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 6px 24px #000}.ba img{max-height:60vh}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TR<b>G</b>A <span style="font-weight:500;color:var(--mute)">Render Studio</span></div>
+  <span class="pill" id="modelPill"></span>
+  <div class="sp"></div>
+  <div class="key">
+    <input id="key" type="password" placeholder="Dán Gemini API key (AI Studio)" autocomplete="off">
+    <button class="sec" style="width:auto;margin:0" id="saveKey">Lưu</button>
+    <span class="pill" id="keyState">Chưa có key</span>
+  </div>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <section class="ctl">
+    <h2 id="mTitle"></h2><p class="hint" id="mHint"></p>
+    <label class="l" id="baseLbl">Ảnh gốc</label>
+    <div class="drop" id="dBase"><small>Bấm hoặc kéo thả ảnh vào đây</small></div>
+    <div id="refWrap">
+      <label class="l" id="refLbl">Ảnh tham chiếu style / mood (tuỳ chọn, tối đa 3)</label>
+      <div class="drop" id="dRef"><small>Ảnh mẫu vật liệu, không khí</small></div>
+    </div>
+    <label class="l" id="descLbl">Mô tả chi tiết</label>
+    <textarea id="desc" placeholder="VD: đá travertine kem, lam gỗ sồi, kính khung đen mảnh, cây rủ ban công…"></textarea>
+    <div id="opts"></div>
+    <label class="l">Negative prompt</label>
+    <input type="text" id="neg" value="text, logo, watermark, people, distorted geometry, extra floors, blurry, cartoon, CGI look">
+    <div class="g2">
+      <div><label class="l">Tỷ lệ khung</label><select id="ar"></select></div>
+      <div><label class="l">Kích thước</label><select id="size"><option>1K</option><option selected>2K</option><option>4K</option></select></div>
+    </div>
+    <div class="g2">
+      <div><label class="l">Model</label><select id="model"></select></div>
+      <div><label class="l">Số ảnh</label><div class="seg" id="nSeg"></div></div>
+    </div>
+    <div class="cost" id="cost"></div>
+    <details id="pDet"><summary>Xem / sửa prompt trước khi render</summary><textarea id="promptBox"></textarea>
+      <button class="sec" id="resetPrompt">Tạo lại prompt từ lựa chọn</button></details>
+    <button class="go" id="go">Render</button>
+    <button class="sec" id="useLast">Dùng ảnh kết quả làm ảnh gốc</button>
+  </section>
+  <main>
+    <div class="top"><h3 id="resTitle">Kết quả</h3></div>
+    <div class="stage" id="stage"><div class="empty">Chọn chế độ bên trái, tải ảnh gốc, kiểm tra chi phí rồi bấm Render.<br><br>Ảnh kết quả hiện ở đây, kéo thanh giữa để so trước / sau.</div></div>
+    <div class="acts" id="acts" hidden>
+      <button id="dl">Tải ảnh</button><button id="toNight">Bản đêm từ ảnh này</button><button id="toEdit">Sửa chi tiết ảnh này</button>
+    </div>
+    <div class="hist" id="hist"></div>
+    <div class="log" id="log"></div>
+  </main>
+</div>
+
+<script>
+{
+/* ===== Cấu hình giá (USD / ảnh, theo bảng giá Gemini API 12/2026 — sửa nếu Google đổi giá) ===== */
+const MODELS = {
+  "gemini-3-pro-image":        {name:"Nano Banana Pro — chất lượng cao", price:{"1K":0.134,"2K":0.134,"4K":0.24}},
+  "gemini-3.1-flash-image":    {name:"Nano Banana 2 — nhanh, rẻ",        price:{"1K":0.067,"2K":0.101,"4K":0.151}},
+  "gemini-3.1-flash-lite-image":{name:"Nano Banana 2 Lite — nháp ý tưởng", price:{"1K":0.034}}
+};
+const VND = 26300;
+const ARS = ["Auto (theo ảnh gốc)","16:9","4:3","3:2","1:1","3:4","2:3","9:16","21:9"];
+
+const KEEP = "IMAGE 1 is the BASE image. Keep its exact geometry, camera angle, perspective, framing and proportions: same number of floors, same slabs and bands, every wall, column, door, window and opening in the same place and size. Do not add, remove or move any architectural element. Any further images are STYLE/MOOD references only: take materials, colour palette, lighting mood and plant style from them, never their shapes or layout.";
+const TAIL = "Photorealistic, professional architectural photography, true vertical lines, physically correct light and shadows, high detail, sharp textures. No text, no logo, no watermark.";
+
+const O = {
+  light:["Ánh sáng","Ban ngày tự nhiên, nắng nhẹ|soft natural daylight, gentle sun","Trời âm u dịu|overcast soft diffused daylight","Hoàng hôn ấm|golden hour warm low sun","Chạng vạng, đèn bật|blue hour dusk with warm interior lights on","Ban đêm|night scene with warm 3000K architectural lighting"],
+  tone:["Tông màu","Mặc định theo ảnh|","Trung tính ấm, quiet luxury|warm neutral quiet-luxury palette","Sáng, trắng kem|bright white and cream palette","Gỗ trầm, ấm|deep warm wood tones","Tối, sang trọng|dark moody luxurious palette"],
+  style:["Phong cách","Theo ảnh tham chiếu|","Đương đại miền Bắc|contemporary Northern-Vietnam style, refined and calm","Parisian hiện đại|modern Parisian style, restrained mouldings, elegant proportions","Tối giản ấm (Japandi)|warm minimal Japandi","Indochine hiện đại|modern Indochine with rattan, terrazzo and dark wood","Nhiệt đới|tropical modern with lush planting"],
+  context:["Bối cảnh","Phố Hà Nội|Hanoi urban street context, sidewalk, neighbouring tube houses, overhead cables tidied","Khu đô thị mới|new Vietnamese urban area, clean boulevard, young trees","Ngoại ô, vườn|suburban garden setting with mature trees","Không bối cảnh (studio)|neutral clean background"],
+  room:["Loại phòng","Phòng khách|living room","Phòng ngủ|bedroom","Bếp + ăn|kitchen and dining","Phòng tắm|bathroom","Văn phòng|office","Sảnh giao dịch ngân hàng|bank branch banking hall","Showroom / cửa hàng|retail showroom","Quán cafe|café"],
+  view:["Góc nhìn","Giữ góc ảnh gốc|keep the exact camera of IMAGE 1","Mắt người, vỉa hè|eye-level from the sidewalk, 1.6 m camera height","Chim bay 45°|aerial bird's-eye view at about 45 degrees","Trục chính diện|frontal one-point perspective"]
+};
+
+const MODES = [
+ {g:"Render", id:"ext", t:"Ngoại thất 3D", h:"Ảnh chụp mô hình SketchUp/Revit → ảnh chụp thật. Hình khối giữ nguyên theo mô hình.", opts:["light","context","tone","style"], ar:"Auto (theo ảnh gốc)",
+  p:s=>`${KEEP}\nTurn IMAGE 1 (a screenshot of a 3D model) into a photorealistic exterior architectural photograph.\nMaterials and design: ${s.desc||"refined materials matching the style references"}.\nLighting: ${s.light}. Context: ${s.context}. ${s.tone} ${s.style}\n${TAIL}`},
+ {g:"Render", id:"int", t:"Nội thất 3D", h:"Ảnh mô hình nội thất → ảnh chụp thật. Giữ bố trí, kích thước đồ, vị trí cửa.", opts:["room","light","tone","style"],
+  p:s=>`${KEEP}\nTurn IMAGE 1 into a photorealistic interior photograph of a ${s.room}, shot by a professional interior photographer, full-frame camera, 24 mm lens, eye level.\nMaterials, furniture and décor: ${s.desc||"as in the model, enriched with tasteful realistic details"}.\nLighting: ${s.light}, realistic bounce light, soft shadows. ${s.tone} ${s.style}\n${TAIL} No people.`},
+ {g:"Render", id:"sketch", t:"Phác thảo → Render", h:"Ảnh chụp bản vẽ tay / nét line → phối cảnh thật, giữ bố cục và đường nét.", opts:["light","context","style"],
+  p:s=>`IMAGE 1 is a hand sketch / line drawing. Interpret it faithfully as a real built project: keep its composition, perspective, massing, proportions and every line that defines walls, openings and roofs. Further images are style references only.\nMaterials: ${s.desc||"choose realistic materials consistent with the sketch intent"}.\nLighting: ${s.light}. Context: ${s.context}. ${s.style}\n${TAIL}`},
+ {g:"Render", id:"plan", t:"Mặt bằng → 3D", h:"Mặt bằng 2D (ảnh/PDF chụp) → phối cảnh 3D cắt mái (dollhouse) đúng bố trí phòng.", opts:["tone","style"], ar:"4:3",
+  p:s=>`IMAGE 1 is a 2D architectural floor plan. Create a photorealistic 3D cut-away axonometric (dollhouse) view of exactly this plan, roof removed, viewed from about 45 degrees above: same wall layout, room sizes, doors, windows, stairs and furniture positions as drawn. Do not invent extra rooms.\nFinishes: ${s.desc||"warm oak floors, light walls, modern furniture"}. ${s.tone} ${s.style}\nSoft even daylight, clean white background. No text, no dimensions, no labels.`},
+ {g:"Render", id:"bird", t:"Phối cảnh chim bay", h:"Mặt bằng tổng thể / khối massing → phối cảnh chim bay cho hồ sơ TMB, báo cáo CĐT.", opts:["light","context"], ar:"16:9",
+  p:s=>`IMAGE 1 is a site plan or massing model. Create a photorealistic aerial bird's-eye view at about 45 degrees: keep the exact building footprints, heights, road layout and open spaces shown in IMAGE 1. Further images are style references only.\nArchitecture and landscape: ${s.desc||"contemporary buildings, tree-lined streets, landscaped courtyards"}.\nLighting: ${s.light}. Context: ${s.context}, Hanoi.\n${TAIL}`},
+ {g:"Cải tạo & bối cảnh", id:"reno", t:"Cải tạo hiện trạng", h:"Ảnh chụp hiện trạng → phương án cải tạo. Giữ kết cấu, ô cửa, góc chụp; thay hoàn thiện và đồ.", opts:["light","tone","style"],
+  p:s=>`IMAGE 1 is a photo of the EXISTING building/space. Keep its structure, walls, columns, window and door openings, ceiling height and the exact camera. Redesign only finishes, furniture, lighting and décor.\nNew design: ${s.desc||"a refined renovation"}.\nLighting: ${s.light}. ${s.tone} ${s.style}\n${TAIL} No people.`},
+ {g:"Cải tạo & bối cảnh", id:"site", t:"Ghép công trình vào hiện trạng", h:"Ảnh 1 = ảnh chụp khu đất thật; Ảnh 2 = render/mô hình công trình. Ra ảnh ghép phối cảnh (photomontage) cho hồ sơ xin phép.", opts:["light"], refLabel:"Ảnh công trình cần ghép (bắt buộc)",
+  p:s=>`IMAGE 1 is a real photo of the building site. IMAGE 2 is the proposed building. Create a photomontage: place the building from IMAGE 2 onto the site in IMAGE 1, matching the photo's camera, perspective, scale (use neighbouring buildings and floor heights for scale), sun direction and colour grading. Keep everything else in IMAGE 1 unchanged — neighbours, street, sky, cables.\nNotes: ${s.desc||"the new building replaces the existing one on the plot"}. Lighting: ${s.light}.\nPhotorealistic, seamless edges. No text, no logo, no watermark.`},
+ {g:"Cải tạo & bối cảnh", id:"land", t:"Cảnh quan / sân vườn", h:"Giữ công trình, thiết kế lại sân vườn, cây xanh, lối đi, đèn sân.", opts:["light","style"],
+  p:s=>`${KEEP}\nKeep the building in IMAGE 1 unchanged. Redesign only the landscape: garden, planting, paving, water features, outdoor lighting.\nLandscape design: ${s.desc||"lush layered tropical planting, natural stone paving, warm garden lighting"}.\nLighting: ${s.light}. ${s.style}\n${TAIL}`},
+ {g:"Chỉnh sửa", id:"night", t:"Ngày → Đêm", h:"Chỉ đổi ánh sáng sang chạng vạng / đêm. Dùng ảnh ngày đã đạt làm ảnh gốc.", opts:[], noRef:true,
+  p:s=>`Convert this exact image to a dusk/night photograph. Change ONLY the lighting: deep blue evening sky, warm glowing interiors, warm 3000K downlights and grazing lights on facades and plants, subtle reflections on the ground. Keep geometry, materials, plants, camera and framing identical.\n${s.desc?"Extra: "+s.desc:""}\nNo text, no logo, no watermark.`},
+ {g:"Chỉnh sửa", id:"mat", t:"Đổi vật liệu", h:"Chỉ thay vật liệu anh liệt kê, mọi thứ khác giữ nguyên.", opts:[], descLabel:"Vật liệu cần đổi (cũ → mới)",
+  p:s=>`Edit IMAGE 1. Change ONLY these materials: ${s.desc||"(describe)"}. Keep geometry, camera, lighting, all other materials, plants and objects exactly identical. Further images show the target material.\nPhotorealistic, seamless. No text, no logo, no watermark.`},
+ {g:"Chỉnh sửa", id:"edit", t:"Sửa chi tiết", h:"Mỗi lần một thay đổi (vd: thay lan can thành kính, bỏ xe máy, thêm cây). Mỗi lần = 1 lượt tính phí.", opts:[], noRef:true, descLabel:"Một thay đổi duy nhất",
+  p:s=>`Edit IMAGE 1. Make only this one change: ${s.desc||"(describe)"}. Keep everything else in the image identical — geometry, camera, lighting, materials and colours.\nNo text, no logo, no watermark.`},
+ {g:"Chỉnh sửa", id:"up", t:"Làm nét / nâng cấp ảnh", h:"Ảnh render mờ, nhiễu → ảnh nét hơn, vật liệu thật hơn. Nên chọn 4K.", opts:[], noRef:true, size:"4K",
+  p:s=>`Re-render IMAGE 1 at higher fidelity: sharpen details, remove noise and AI artefacts, make materials and light more photorealistic. Keep composition, content, colours and geometry identical. ${s.desc||""}\nNo text, no logo, no watermark.`},
+ {g:"VIB", id:"vib", t:"Facade VIB 3.0", h:"Ảnh hiện trạng mặt tiền → phương án facade chuẩn VIB 3.0. Biển/logo chỉ là mảng màu, logo thật ghép sau ở file trình duyệt.", opts:["light"],
+  p:s=>`IMAGE 1 is a photo of the existing building that a bank will rent. Keep the existing architecture, floors, openings and camera unchanged; only apply the bank's facade standard:\n- Upper floors and walls: flat neutral surfaces, no mouldings, painted white or fine stone-effect paint.\n- Ground floor: a flat horizontal canopy band about 1.2–1.6 m tall in vivid brand blue (Dulux Passionate Blue) with thin warm LED edge lighting; signage areas left as clean blank panels.\n- Ground floor fully glazed see-through front, slim gun-metal grey aluminium frames, main double door 1.8 x 2.4 m, tea-tinted glass with cream roller shades.\n- Pale yellow travertine entrance steps, ATM niche with brushed dark-steel frame.\n- 3500K facade lighting: grazing lights under canopies.\n${s.desc?"Extra: "+s.desc:""}\nLighting: ${s.light}. Vietnamese street context.\n${TAIL} No people. Leave all sign faces blank (logos added later).`}
+];
+
+/* ===== Trạng thái ===== */
+const $=id=>document.getElementById(id);
+let mode=MODES[0], base=null, refs=[], n=1, last=null, hist=[], lastPromptAuto="";
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let spent=parseFloat(store.get("trga_spent")||"0");
+
+/* ===== Giao diện ===== */
+let groups={};MODES.forEach(m=>(groups[m.g]=groups[m.g]||[]).push(m));
+$("nav").innerHTML=Object.entries(groups).map(([g,ms])=>`<h4>${g}</h4>`+ms.map(m=>`<button data-id="${m.id}">${m.t}</button>`).join("")).join("");
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)setMode(MODES.find(m=>m.id===b.dataset.id))};
+$("model").innerHTML=Object.entries(MODELS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");
+$("ar").innerHTML=ARS.map(a=>`<option>${a}</option>`).join("");
+$("nSeg").innerHTML=[1,2,3,4].map(i=>`<button data-n="${i}" class="${i===1?"on":""}">${i}</button>`).join("");
+$("nSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;n=+b.dataset.n;[...$("nSeg").children].forEach(x=>x.classList.toggle("on",x===b));upd()};
+
+function setMode(m){
+  mode=m;
+  [...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.id===m.id));
+  $("mTitle").textContent=m.t;$("mHint").textContent=m.h;
+  $("refWrap").hidden=!!m.noRef;
+  $("refLbl").textContent=m.refLabel||"Ảnh tham chiếu style / mood (tuỳ chọn, tối đa 3)";
+  $("descLbl").textContent=m.descLabel||"Mô tả chi tiết";
+  $("opts").innerHTML=`<div class="g2">`+m.opts.map(k=>`<div><label class="l">${O[k][0]}</label><select data-k="${k}">`+O[k].slice(1).map(x=>`<option value="${x.split("|")[1]}">${x.split("|")[0]}</option>`).join("")+`</select></div>`).join("")+`</div>`;
+  if(m.ar)$("ar").value=m.ar;
+  if(m.size)$("size").value=m.size;
+  $("resTitle").textContent="Kết quả — "+m.t;
+  upd(true);
+}
+
+function opts(){const s={desc:$("desc").value.trim()};$("opts").querySelectorAll("select").forEach(x=>s[x.dataset.k]=x.value);
+  for(const k in O)if(s[k]===undefined)s[k]=O[k][1].split("|")[1];
+  if(s.tone)s.tone="Colour palette: "+s.tone+".";if(s.style)s.style="Style: "+s.style+".";return s}
+function buildPrompt(){const neg=$("neg").value.trim();return mode.p(opts())+(neg?`\nAvoid: ${neg}.`:"")}
+
+function upd(resetPrompt){
+  const mk=$("model").value, M=MODELS[mk];
+  if(!M.price[$("size").value]){$("size").value="1K"}
+  [...$("size").options].forEach(o=>o.disabled=!M.price[o.value]);
+  const each=M.price[$("size").value], tot=each*n;
+  $("cost").innerHTML=`Lượt này: <b>${n} ảnh × $${each.toFixed(3)} = $${tot.toFixed(2)}</b> (≈ ${Math.round(tot*VND).toLocaleString("vi-VN")} đ)<br><span style="color:var(--mute)">Đã chi trên máy này: $${spent.toFixed(2)} (≈ ${Math.round(spent*VND).toLocaleString("vi-VN")} đ)</span>`;
+  $("modelPill").textContent=mk;
+  const auto=buildPrompt();
+  if(resetPrompt||$("promptBox").value===lastPromptAuto)$("promptBox").value=auto;
+  lastPromptAuto=auto;
+  const needRef=mode.id==="site";
+  $("go").disabled=!base||!$("key").value.trim()||(needRef&&!refs.length);
+  $("go").textContent=!base?"Tải ảnh gốc trước":!$("key").value.trim()?"Dán API key trước":(needRef&&!refs.length)?"Thiếu ảnh công trình":`Render ${n} ảnh · $${tot.toFixed(2)}`;
+}
+["desc","neg","ar","size","model"].forEach(id=>$(id).addEventListener("input",()=>upd()));
+$("opts").addEventListener("change",()=>upd());
+$("resetPrompt").onclick=()=>upd(true);
+
+/* ===== API key ===== */
+$("key").value=store.get("trga_gemini_key")||"";
+function keyState(){const ok=!!$("key").value.trim();$("keyState").textContent=ok?"Đã có key":"Chưa có key";$("keyState").classList.toggle("ok",ok);upd()}
+$("saveKey").onclick=()=>{store.set("trga_gemini_key",$("key").value.trim());keyState()};
+$("key").addEventListener("input",keyState);
+
+/* ===== Ảnh vào (thu về tối đa 2048px để upload nhanh) ===== */
+function loadImg(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,2048/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);const url=c.toDataURL("image/jpeg",0.92);ok({url,w:c.width,h:c.height})};im.onerror=no;im.src=fr.result};fr.readAsDataURL(file)})}
+function drop(el,multi,cb){
+  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.multiple=multi;inp.hidden=true;el.after(inp);
+  el.onclick=e=>{if(e.target.tagName!=="BUTTON")inp.click()};
+  inp.onchange=()=>{cb([...inp.files]);inp.value=""};
+  el.ondragover=e=>{e.preventDefault();el.style.borderColor="var(--acc)"};
+  el.ondragleave=()=>el.style.borderColor="";
+  el.ondrop=e=>{e.preventDefault();el.style.borderColor="";cb([...e.dataTransfer.files].filter(f=>f.type.startsWith("image/")))};
+}
+function showBase(){$("dBase").innerHTML=base?`<div class="th"><img src="${base.url}"><button data-x="b">×</button></div><small>${base.w}×${base.h}</small>`:`<small>Bấm hoặc kéo thả ảnh vào đây</small>`;upd()}
+function showRefs(){$("dRef").innerHTML=refs.length?refs.map((r,i)=>`<div class="th"><img src="${r.url}"><button data-x="${i}">×</button></div>`).join(""):`<small>${mode.id==="site"?"Ảnh render / mô hình công trình":"Ảnh mẫu vật liệu, không khí"}</small>`;upd()}
+drop($("dBase"),false,async f=>{if(f[0]){base=await loadImg(f[0]);showBase()}});
+drop($("dRef"),true,async f=>{for(const x of f.slice(0,3-refs.length))refs.push(await loadImg(x));showRefs()});
+$("dBase").addEventListener("click",e=>{if(e.target.dataset.x){base=null;showBase()}});
+$("dRef").addEventListener("click",e=>{if(e.target.dataset.x){refs.splice(+e.target.dataset.x,1);showRefs()}});
+
+/* ===== Gọi Gemini ===== */
+function arFor(){const v=$("ar").value;if(!v.startsWith("Auto"))return v;
+  const r=base.w/base.h,list=[["21:9",21/9],["16:9",16/9],["3:2",1.5],["4:3",4/3],["1:1",1],["3:4",.75],["2:3",2/3],["9:16",9/16]];
+  return list.reduce((a,b)=>Math.abs(b[1]-r)<Math.abs(a[1]-r)?b:a)[0]}
+async function callOnce(prompt,imgs,model,size,ar){
+  const parts=[{text:prompt}].concat(imgs.map(u=>({inline_data:{mime_type:u.slice(5,u.indexOf(";")),data:u.slice(u.indexOf(",")+1)}})));
+  const body={contents:[{role:"user",parts}],generationConfig:{responseModalities:["TEXT","IMAGE"],imageConfig:{aspectRatio:ar,imageSize:size}}};
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":$("key").value.trim()},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(`Lỗi ${r.status}: ${(j.error&&j.error.message)||r.statusText}`);
+  for(const c of j.candidates||[])for(const p of (c.content&&c.content.parts)||[]){const b=p.inlineData||p.inline_data;if(b&&b.data)return `data:${b.mimeType||b.mime_type||"image/png"};base64,${b.data}`}
+  const why=(j.promptFeedback&&j.promptFeedback.blockReason)||(j.candidates&&j.candidates[0]&&j.candidates[0].finishReason)||"không rõ";
+  throw new Error("Model không trả ảnh (lý do: "+why+"). Thử viết lại mô tả.");
+}
+$("go").onclick=async()=>{
+  const model=$("model").value,size=$("size").value,ar=arFor(),prompt=$("promptBox").value.trim()||buildPrompt();
+  const each=MODELS[model].price[size];
+  $("go").disabled=true;$("acts").hidden=true;
+  if(innerWidth<1100)$("stage").scrollIntoView({behavior:"smooth",block:"start"});
+  $("stage").innerHTML=`<div class="empty"><div class="spin"></div>Đang render ${n} ảnh · ${size} · ${ar}<br><small>Nano Banana Pro thường mất 20–60 giây / ảnh</small></div>`;
+  const imgs=[base.url].concat(mode.noRef?[]:refs.map(r=>r.url));
+  let got=0,err="";
+  for(let i=0;i<n;i++){
+    try{const url=await callOnce(prompt,imgs,model,size,ar);got++;spent+=each;store.set("trga_spent",String(spent));
+      last={url,base:base.url,mode:mode.t,size,model};hist.unshift(last);show(last);renderHist();
+      $("log").insertAdjacentHTML("afterbegin",`<div>${new Date().toLocaleTimeString("vi-VN")} · ${mode.t} · ${size} · ${model} · $${each.toFixed(3)} · đạt</div>`);
+    }catch(e){err=e.message;break}
+  }
+  if(err){if(!got)$("stage").innerHTML=`<div class="err">${err.replace(/</g,"&lt;")}\n\nNếu báo "Failed to fetch": kiểm tra mạng. Nếu báo 403/400 API key: kiểm tra key và đã bật billing trong Google AI Studio.</div>`;
+    $("log").insertAdjacentHTML("afterbegin",`<div style="color:var(--bad)">${new Date().toLocaleTimeString("vi-VN")} · ${mode.t} · lỗi: ${err.replace(/</g,"&lt;")}</div>`)}
+  upd();
+};
+
+/* ===== Hiển thị trước / sau ===== */
+function show(it){
+  $("stage").innerHTML=`<div class="ba" id="ba"><img src="${it.base}" alt="Ảnh gốc"><div class="after" id="aft"><img src="${it.url}" alt="Kết quả"></div><div class="bar" id="bar"></div><span class="tag" style="left:10px">Ảnh gốc</span><span class="tag" style="right:10px;color:var(--acc2)">AI render</span></div>`;
+  const ba=$("ba"),aft=$("aft"),bar=$("bar");
+  const set=x=>{const r=ba.getBoundingClientRect(),p=Math.max(0,Math.min(1,(x-r.left)/r.width));aft.style.clipPath=`inset(0 0 0 ${p*100}%)`;bar.style.left=`calc(${p*100}% - 1px)`};
+  let drag=false;ba.onpointerdown=e=>{drag=true;set(e.clientX)};window.onpointermove=e=>{if(drag)set(e.clientX)};window.onpointerup=()=>drag=false;
+  requestAnimationFrame(()=>{const r=ba.getBoundingClientRect();set(r.left+r.width*.5)});
+  $("acts").hidden=false;last=it;
+}
+function renderHist(){$("hist").innerHTML=hist.map((h,i)=>`<div data-i="${i}"><img src="${h.url}"><span>${h.mode} · ${h.size}</span></div>`).join("")}
+$("hist").onclick=e=>{const d=e.target.closest("[data-i]");if(d)show(hist[+d.dataset.i])};
+$("dl").onclick=async()=>{if(!last)return;
+  const name=`TRGA_${last.mode.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^\w]+/g,"_")}_${Date.now()}.png`;
+  try{const blob=await (await fetch(last.url)).blob();const file=new File([blob],name,{type:blob.type||"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file]});return}
+    const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  }catch(e){if(e.name!=="AbortError"){const a=document.createElement("a");a.href=last.url;a.download=name;a.click()}}};
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+async function asBase(){if(!last)return;const im=new Image();im.src=last.url;await im.decode();base={url:last.url,w:im.naturalWidth,h:im.naturalHeight};showBase()}
+$("useLast").onclick=asBase;
+$("toNight").onclick=async()=>{await asBase();setMode(MODES.find(m=>m.id==="night"))};
+$("toEdit").onclick=async()=>{await asBase();setMode(MODES.find(m=>m.id==="edit"));$("desc").focus()};
+
+setMode(MODES[0]);keyState();
+}
+</script>
+</body>
+</html>
