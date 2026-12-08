@@ -1,0 +1,3 @@
+﻿ma_item,ma_tpu,ten_item,nhom,kich_thuoc_mm,vat_lieu,mau_ma,nha_cung_cap,don_gia_tham_khao,anh_mau,file_3d,prompt_chuan,trang_thai,ap_dung_tu_phien_ban,het_hieu_luc_tu_phien_ban,thay_the_boi,ghi_chu
+SGN-MAIN-01,,Biển hiệu chính mặt tiền (VÍ DỤ),Biển hiệu,6000x1200x150,Aluminium + mica hút nổi,Theo nhận diện VIB,,,02_THU_VIEN/ANH_MAU/SGN-MAIN-01.jpg,02_THU_VIEN/SKP/SGN-MAIN-01.skp,02_THU_VIEN/PROMPT/SGN-MAIN-01.txt,Hiệu lực,v3.0,,,Dòng mẫu – thay bằng dữ liệu Catalogue thật
+INT-QGD-02,,Quầy giao dịch loại 2 (VÍ DỤ),Nội thất cố định,1600x800x1050,Gỗ công nghiệp phủ laminate + đá,,,,,02_THU_VIEN/SKP/INT-QGD-02.skp,,Hiệu lực,v3.0,,,
