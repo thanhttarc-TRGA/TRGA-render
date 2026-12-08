@@ -1,6 +1,6 @@
 # KẾ HOẠCH: HỆ THỐNG LIÊN KẾT CHUẨN THIẾT KẾ CN/PGD VIB ↔ CÁC DỰ ÁN CON
 
-> Phiên bản kế hoạch: 1.0 · Lập ngày 07/12/2026 · Chủ trì: TRGA Design & Build
+> Phiên bản kế hoạch: 1.1 (rút gọn lộ trình còn 1 tuần, bổ sung MEP & liên kết DXF) · Cập nhật 08/12/2026 · Chủ trì: TRGA Design & Build
 > Phạm vi: Layout, Facade 3D, 3D nội thất, Phòng Privilege, Studio… của các Chi nhánh / Phòng giao dịch (CN/PGD) VIB
 
 ---
@@ -60,6 +60,8 @@ Số hóa toàn bộ Chuẩn CN/PGD và Catalogue thành bảng dữ liệu có 
 | `ITEMS` | Mã Item, tên, nhóm (Facade / Nội thất / Privilege / Studio / Biển hiệu / Đèn / Nội thất rời…), kích thước, vật liệu, màu (mã RAL/Pantone), NCC, đơn giá tham khảo, ảnh, file 3D, trạng thái (Hiệu lực / Thay thế bởi… / Ngừng dùng), áp dụng từ phiên bản – đến phiên bản |
 | `QUY_TAC` | Quy tắc layout & thiết kế: diện tích tối thiểu khu giao dịch, khoảng cách quầy, chiều cao biển, tỷ lệ logo, vị trí ATM… mỗi quy tắc có mã `QT-xx` |
 | `THU_VIEN` | Liên kết Item → file SketchUp component / Blender asset / prompt render / ảnh mẫu |
+| `QUY_TAC_3D` | Quy tắc dựng model 3D: đơn vị mm, điểm gốc/điểm chèn (trùng điểm chèn block CAD), hướng mặt trước, đặt tên tag/layer, mức chi tiết theo nhóm, tên vật liệu theo mã màu chuẩn, dung lượng file tối đa |
+| `MA_DXF` | Bảng ghép ký hiệu trên Layout DXF ↔ Mã Item: tên block = Mã Item, thuộc tính `MA_ITEM`; số F01, F02… chỉ để hiển thị chú thích |
 | `NHAT_KY` | Nhật ký mọi thay đổi trên Sổ chuẩn (không xóa, chỉ thêm dòng) |
 
 ### Lớp 2 — SỔ DỰ ÁN & LIÊN KẾT
@@ -159,49 +161,37 @@ TRGA_VIB_CHUAN/
 
 ---
 
-## 7. LỘ TRÌNH THỰC HIỆN — 6 GIAI ĐOẠN (~10 tuần)
+## 7. LỘ TRÌNH THỰC HIỆN — RÚT GỌN 1 TUẦN (09/12 → 15/12/2026)
 
-### Giai đoạn 0 — Khảo sát & chốt phạm vi (Tuần 1)
-- [ ] Anh tập hợp: Chuẩn CN/PGD hiện hành, Catalogue VIB bản mới nhất (PDF/Excel), danh sách dự án đang chạy.
-- [ ] Chốt **hệ thống mã Item** (quy tắc đặt mã) — xem mẫu `templates/`.
-- [ ] Chốt danh sách giai đoạn dự án và người duyệt phía TPU.
-- [ ] Tạo cây thư mục Drive (Claude có thể tạo giúp qua kết nối Google Drive).
-**Kết quả:** Biên bản chốt phạm vi + quy tắc mã.
+**Cách làm:** giống thi công cuốn chiếu (fast-track): làm song song nhiều phần, Claude làm phần số hóa, viết công cụ và soạn mẫu, anh duyệt cuốn chiếu mỗi chiều. Không đợi xong bước trước mới làm bước sau.
 
-### Giai đoạn 1 — Số hóa Chuẩn mẹ (Tuần 1–3)
-- [ ] Claude đọc Catalogue PDF/Excel → điền tab `ITEMS`, `QUY_TAC`; anh kiểm tra từng nhóm.
-- [ ] Gán phiên bản gốc (VD `v3.0`) và ngày hiệu lực.
-- [ ] Lập `THU_VIEN`: gắn mỗi Item với file 3D/ảnh/prompt đang có (từ các bộ kit VIB 2.0/3.0, Privilege kit…).
-**Kết quả:** Sổ chuẩn v3.0 hoàn chỉnh — "bộ bản vẽ gốc đã duyệt".
+**Điều kiện để kịp 1 tuần:**
+1. Anh gửi đủ đầu vào **ngay trong Ngày 1**: Catalogue VIB hiện hành, Chuẩn CN/PGD, danh sách dự án đang chạy, bảng mã Item anh đang đánh, 1–2 file Layout DXF mẫu và vài file model SKP đã dựng.
+2. Anh dành **khoảng 1–2 giờ mỗi ngày** để duyệt (chốt mã, duyệt dữ liệu, góp ý công cụ).
+3. Chốt **quy tắc mã Item ở Ngày 1** và không đổi nữa. Đây là "tim cột" của cả hệ thống.
 
-### Giai đoạn 2 — Liên kết dự án con (Tuần 3–4)
-- [ ] Nhập tất cả dự án vào `DU_AN`.
-- [ ] Lập `BOM` cho từng dự án (Claude trích từ file SketchUp/CAD/hồ sơ trình duyệt cũ, anh xác nhận).
-- [ ] Chạy kiểm tra đầu tiên: dự án nào đang dùng Item không có trong chuẩn → danh sách lệch hiện tại.
-**Kết quả:** Mọi dự án được "nối dây" vào chuẩn; báo cáo lệch chuẩn lần đầu.
+| Ngày | Việc chính | Claude làm | Anh làm | Kết quả cuối ngày |
+|---|---|---|---|---|
+| **1 – T4 09/12** | Chốt nền & dựng khung | Tạo cây thư mục Drive `TRGA_VIB_CHUAN/`; tạo Sổ chuẩn trên Google Sheets (các tab ITEMS, QUY_TAC, QUY_TAC_3D, MA_DXF, THU_VIEN, DU_AN, BOM, PHIEU_THAY_DOI, NHAT_KY); đề xuất bảng mã đầy đủ có nhóm MEP | Gửi đầu vào; duyệt và **chốt quy tắc mã** | Khung hệ thống + quy tắc mã đã chốt |
+| **2 – T5 10/12** | Số hóa Chuẩn mẹ | Đọc Catalogue + Chuẩn → điền ITEMS, QUY_TAC; soạn **Quy tắc dựng model 3D v1** (đơn vị, điểm chèn, hướng, tag/layer, mức chi tiết, vật liệu, dung lượng) | Duyệt theo nhóm Item; sửa quy tắc 3D theo kinh nghiệm dựng | Sổ chuẩn v3.0 (bản nháp đã duyệt) |
+| **3 – T6 11/12** | Nối dây Layout DXF | Viết công cụ đọc DXF: lấy block/thuộc tính `MA_ITEM` → tự lập BOM; báo cáo khớp/lệch (ký hiệu chưa có mã, mã chưa có model, mã sai quy tắc); nhập Sổ dự án | Kiểm báo cáo lệch trên DXF mẫu; chỉnh block nếu cần | BOM tự động từ Layout + danh sách dự án |
+| **4 – T7 12/12** | Thư viện liên kết 3D | Ghép các model anh đã dựng vào THU_VIEN theo mã; viết plugin SketchUp **"Nạp lại component VIB"** 1 nút; app TRGA Render lấy prompt/ảnh mẫu từ thư viện | Thử plugin trên 1 model dự án thật | Đổi file gốc → model dự án cập nhật bằng 1 thao tác |
+| **5 – CN 13/12** | Quy trình thay đổi | Công cụ **so sánh 2 phiên bản Catalogue** → Item thêm/sửa/bỏ → dò BOM → báo cáo ảnh hưởng; mẫu Phiếu thay đổi, Phiếu miễn trừ, Bản trình duyệt trước–sau | Duyệt mẫu biểu, phân loại A/B/C | Bộ mẫu + công cụ phân tích ảnh hưởng |
+| **6 – T2 14/12** | Bảng điều khiển & tự động | Trang web riêng tư: đèn tín hiệu từng dự án, phiếu đang mở, hạn xử lý; tác vụ định kỳ hằng tuần quét `_INBOX`; đặt lịch Google Calendar; thông báo | Dùng thử trên điện thoại/máy tính, góp ý | Bảng điều khiển chạy với dữ liệu thật |
+| **7 – T3 15/12** | Diễn tập & bàn giao | Giả lập TPU đổi 3 Item → chạy trọn vòng Thông báo → Cảnh báo → Cập nhật → Áp dụng → Trình duyệt → Báo cáo → Lưu trữ trên 2–3 dự án (1 Facade, 1 3D NT, 1 Privilege); sửa lỗi; soạn nháp **thủ tục ISO "Kiểm soát thay đổi chuẩn thiết kế VIB"** | Chạy diễn tập cùng Claude; nghiệm thu | Hệ thống vận hành + hướng dẫn sử dụng 1 trang |
 
-### Giai đoạn 3 — Chuẩn hóa thư viện liên kết (Tuần 4–6)
-- [ ] Đổi tên component SketchUp / asset Blender / block CAD theo Mã Item.
-- [ ] Chuyển Blender kit sang chế độ Link; viết công cụ "Reload component VIB" cho SketchUp.
-- [ ] Nâng cấp app TRGA Render Studio: chế độ Facade VIB / Nội thất VIB lấy prompt và ảnh mẫu từ `THU_VIEN` theo phiên bản.
-**Kết quả:** Đổi 1 file gốc → các dự án cập nhật bằng 1 thao tác.
+### Những gì KHÔNG gói gọn trong 1 tuần (nói thẳng để anh chủ động)
+| Hạng mục | Vì sao | Cách xử lý |
+|---|---|---|
+| Dựng lại **100% model** Fitout / Fur / MEP | Khối lượng tay, phụ thuộc số Item (có thể hàng trăm) | Hệ thống chạy ngay với Item đã có model; Item chưa có model mang trạng thái **"Chưa có 3D"** và hiện trên bảng điều khiển như danh sách việc còn lại |
+| Số hóa Catalogue nếu là **ảnh scan/PDF không chọn được chữ** và rất dày | Cần đọc ảnh, kiểm từng dòng | Ưu tiên nhóm Item đang dùng trong các dự án hiện tại trước, phần còn lại làm tiếp tuần sau |
+| Lập BOM cho dự án **cũ không có block chuẩn** trên DXF | Phải gán mã lại trên bản vẽ cũ | Chỉ nối dây dự án đang chạy; dự án cũ gán mã khi có việc cải tạo |
+| TPU/VIB **phê duyệt** thủ tục và hệ mã | Ngoài tầm kiểm soát của TRGA | Hệ thống vẫn vận hành nội bộ; trình TPU song song |
 
-### Giai đoạn 4 — Quy trình thay đổi & Bảng điều khiển (Tuần 6–8)
-- [ ] Mẫu Phiếu thay đổi chuẩn, Phiếu miễn trừ, Báo cáo ảnh hưởng, Bản trình duyệt trước–sau.
-- [ ] Bảng điều khiển web riêng tư (đèn tín hiệu dự án, PTĐ đang mở, hạn xử lý).
-- [ ] Tác vụ định kỳ Claude: quét `_INBOX` hằng tuần + khi anh báo; tự soạn PTĐ nháp & báo cáo ảnh hưởng; đẩy thông báo; đặt lịch Calendar.
-**Kết quả:** Vòng Thông báo → Cảnh báo → Cập nhật → Áp dụng → Trình duyệt → Báo cáo → Lưu trữ chạy được.
-
-### Giai đoạn 5 — Thí điểm & hoàn thiện (Tuần 8–10)
-- [ ] Chạy thử với 2–3 dự án thật (1 Facade, 1 3D NT, 1 Privilege) bằng 1 thay đổi Catalogue giả lập rồi 1 thay đổi thật.
-- [ ] Đo thời gian từ khi nhận Catalogue đến khi có báo cáo ảnh hưởng; sửa điểm vướng.
-- [ ] Viết **Thủ tục ISO "Kiểm soát thay đổi chuẩn thiết kế VIB"** (QT-TK-xx) + biểu mẫu kèm theo — tận dụng chính công việc ISO anh đang làm cho TRGA/VIB.
-**Kết quả:** Hệ thống chính thức vận hành; có thể giới thiệu cho TPU như một năng lực của TRGA.
-
-### Giai đoạn 6 — Mở rộng (sau tuần 10, tùy chọn)
-- Chuyển Sổ chuẩn từ Google Sheets sang cơ sở dữ liệu trong ứng dụng khi số dự án lớn (>50).
-- Bóc khối lượng & dự toán tự động từ `BOM` × đơn giá Catalogue → biết ngay chênh lệch chi phí khi chuẩn đổi.
-- Cổng xem cho TPU/VIB (chỉ đọc) để họ tự tra trạng thái đồng bộ các CN/PGD.
+### Sau tuần 1 (vận hành thường xuyên, không còn là "dự án")
+- Mỗi tuần: tác vụ định kỳ tự quét, báo cáo; anh chỉ duyệt.
+- Tiếp tục bổ sung model còn thiếu; tỷ lệ "Có 3D" hiện trên bảng điều khiển.
+- Khi cần: bóc khối lượng & dự toán từ BOM × đơn giá; cổng xem chỉ đọc cho TPU/VIB.
 
 ---
 
@@ -223,7 +213,7 @@ TRGA_VIB_CHUAN/
 | Góc nhìn | Rủi ro | Cách xử lý |
 |---|---|---|
 | **Kỹ thuật** | "Cập nhật ngay lập tức" 100% tự động là không thực tế với file 3D và ảnh render — render AI cần người kiểm tra | Tự động **phát hiện + cảnh báo + chuẩn bị**, còn bước áp dụng có người duyệt (bán tự động). Đây cũng là yêu cầu của ISO: thay đổi thiết kế phải được xem xét trước khi áp dụng |
-| **Dữ liệu đầu vào** | Catalogue TPU gửi dạng PDF/ảnh, không có mã Item thống nhất | Giai đoạn 1 tự đặt mã nội bộ, giữ cột "mã TPU" song song; đề xuất TPU dùng chung bộ mã |
+| **Dữ liệu đầu vào** | Catalogue TPU gửi dạng PDF/ảnh, không có mã Item thống nhất | Ngày 1–2 tự đặt mã nội bộ, giữ cột "mã TPU" song song; đề xuất TPU dùng chung bộ mã |
 | **Con người** | KTS quen chép thông số thay vì dùng thư viện chuẩn | Quy định: hồ sơ trình duyệt phải có BOM theo Mã Item mới được gửi; kiểm tra tự động trước khi trình |
 | **Thương mại** | Thay đổi bắt buộc khi đang thi công → phát sinh chi phí, tranh chấp | Báo cáo ảnh hưởng kèm ước tính chi phí; Phiếu thay đổi có xác nhận của VIB trước khi làm |
 | **Bảo mật** | Lộ tài liệu thương hiệu của khách hàng | Drive riêng, repo riêng tư, chia sẻ theo người; không dùng link công khai |
@@ -235,7 +225,7 @@ TRGA_VIB_CHUAN/
 
 Các công cụ đã kết nối trong phiên làm việc này: **Google Drive, Google Calendar, SketchUp (Trimble), Canva**, cùng các kỹ năng sẵn có `vib-facade-redesign`, `vib-branch-3d`, `vib-privilege-room`, `tpu-excel-form`, `nano-banana-render`, và tác vụ định kỳ.
 
-**3 việc làm ngay tuần này:**
+**3 việc làm ngay hôm nay (Ngày 1):**
 1. Anh gửi (hoặc để trên Drive) **Catalogue VIB bản hiện hành** + **Chuẩn CN/PGD** → Claude số hóa thành Sổ chuẩn v3.0 theo mẫu trong `templates/`.
 2. Anh gửi **danh sách dự án đang chạy** (tên CN/PGD, hạng mục, giai đoạn) → Claude lập Sổ dự án.
 3. Claude tạo **cây thư mục Drive** `TRGA_VIB_CHUAN/` như mục 6.
@@ -255,7 +245,10 @@ Xem thư mục `templates/` trong repo:
 - `SO_DU_AN.csv` — mẫu tab DU_AN
 - `BOM_DU_AN.csv` — mẫu liên kết dự án ↔ Item
 - `PHIEU_THAY_DOI.csv` — mẫu sổ Phiếu thay đổi chuẩn
+- `MA_DXF.csv` — mẫu bảng ghép ký hiệu Layout DXF ↔ Mã Item
 
 **Quy tắc đặt Mã Item đề xuất:** `[NHÓM]-[LOẠI]-[SỐ]` (+ hậu tố phiên bản khi cần phân biệt)
-- NHÓM: `FAC` mặt tiền · `SGN` biển hiệu · `INT` nội thất cố định · `FUR` đồ rời · `LGT` đèn · `PRV` Privilege · `STD` Studio · `MAT` vật liệu hoàn thiện
+- NHÓM: `FAC` mặt tiền · `SGN` biển hiệu · `INT` nội thất cố định (Fitout) · `FUR` đồ rời · `LGT` đèn · `PRV` Privilege · `STD` Studio · `MAT` vật liệu hoàn thiện
+- NHÓM MEP: `MEP-ELE` điện · `MEP-HVA` điều hòa, thông gió · `MEP-FPS` PCCC · `MEP-SEC` camera, an ninh, báo động · `MEP-ICT` mạng, IT (đèn giữ nhóm `LGT` vì vừa là MEP vừa là nhận diện thương hiệu)
+- Nếu anh đã có hệ mã riêng thì dùng hệ của anh; bảng này chỉ là đề xuất.
 - VD: `SGN-MAIN-01` biển chính mặt tiền, `INT-QGD-02` quầy giao dịch loại 2, `MAT-WALL-03` sơn tường màu chuẩn 03.
